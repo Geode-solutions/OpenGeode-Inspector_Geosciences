@@ -36,6 +36,8 @@ MODEL_INSPECTORS = [
     ("StructuralModelInspector", ogg.StructuralModel),
     ("CrossSectionGeologyInspector", ogg.CrossSection),
     ("CrossSectionInspector", ogg.CrossSection),
+    ("WellGeologyInspector", ogg.Well),
+    ("WellInspector", ogg.Well),
 ]
 # Inherited methods taking only a unique vertex index
 UNIQUE_VERTEX_METHODS = [

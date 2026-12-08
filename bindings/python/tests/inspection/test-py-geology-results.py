@@ -30,6 +30,8 @@ RESULTS = [
     "StructuralModelGeologyInspectionResult",
     "CrossSectionInspectionResult",
     "CrossSectionGeologyInspectionResult",
+    "WellInspectionResult",
+    "WellGeologyInspectionResult",
 ]
 
 

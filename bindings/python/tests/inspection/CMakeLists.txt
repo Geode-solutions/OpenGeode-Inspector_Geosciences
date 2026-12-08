@@ -29,6 +29,7 @@ foreach(test_name
     "test-py-geology-lifetime"
     "test-py-geology-gil"
     "test-py-geology-results"
+    "test-py-well-inspector"
 )
     add_geode_python_test(
         SOURCE "${test_name}.py"

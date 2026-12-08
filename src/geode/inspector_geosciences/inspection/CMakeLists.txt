@@ -25,15 +25,19 @@ add_geode_library(
         "geology/geology_helpers.cpp"
         "geology/cross_section_geology.cpp"
         "geology/structural_model_geology.cpp"
+        "geology/well_geology.cpp"
         "common.cpp"
         "cross_section_inspection.cpp"
         "structural_model_inspection.cpp"
+        "well_inspection.cpp"
     PUBLIC_HEADERS
         "geology/cross_section_geology.hpp"
         "geology/structural_model_geology.hpp"
+        "geology/well_geology.hpp"
         "common.hpp"
         "cross_section_inspection.hpp"
         "structural_model_inspection.hpp"
+        "well_inspection.hpp"
     INTERNAL_HEADERS
         "geology/geology_helpers.hpp"
     PUBLIC_DEPENDENCIES
