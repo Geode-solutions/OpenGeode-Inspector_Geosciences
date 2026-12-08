@@ -79,8 +79,7 @@ namespace geode
 {
     index_t WellGeologyInspectionResult::nb_issues() const
     {
-        return components_not_part_of_geology.nb_issues()
-               + empty_geological_components.nb_issues()
+        return empty_geological_components.nb_issues()
                + invalid_horizons.nb_issues()
                + invalid_stratigraphic_units.nb_issues()
                + components_in_several_collections.nb_issues();
@@ -88,8 +87,7 @@ namespace geode
 
     std::string WellGeologyInspectionResult::string() const
     {
-        return absl::StrCat( components_not_part_of_geology.string(),
-            empty_geological_components.string(), invalid_horizons.string(),
+        return absl::StrCat( empty_geological_components.string(), invalid_horizons.string(),
             invalid_stratigraphic_units.string(),
             components_in_several_collections.string() );
     }
@@ -106,16 +104,9 @@ namespace geode
 
         [[nodiscard]] bool well_geology_is_valid() const
         {
-            return geometrical_components_are_linked_to_geology()
-                   && geological_components_are_linked_to_geometry()
+            return geological_components_are_linked_to_geometry()
                    && horizons_are_valid() && stratigraphic_units_are_valid()
                    && components_are_in_one_collection_at_most();
-        }
-
-        [[nodiscard]] bool geometrical_components_are_linked_to_geology() const
-        {
-            return internal::model_geometrical_components_are_linked_to_geology<
-                Well >( model_ );
         }
 
         [[nodiscard]] bool geological_components_are_linked_to_geometry() const
@@ -170,8 +161,6 @@ namespace geode
         [[nodiscard]] WellGeologyInspectionResult inspect_well_geology() const
         {
             WellGeologyInspectionResult result;
-            internal::add_model_geometrical_components_not_linked_to_geology(
-                model_, result.components_not_part_of_geology );
             internal::add_model_geological_components_not_linked_to_geometry(
                 model_, result.empty_geological_components );
             for( const auto& horizon : model_.horizons() )
@@ -258,12 +247,6 @@ namespace geode
     bool WellGeologyInspector::well_geology_is_valid() const
     {
         return impl_->well_geology_is_valid();
-    }
-
-    bool WellGeologyInspector::geometrical_components_are_linked_to_geology()
-        const
-    {
-        return impl_->geometrical_components_are_linked_to_geology();
     }
 
     bool WellGeologyInspector::geological_components_are_linked_to_geometry()

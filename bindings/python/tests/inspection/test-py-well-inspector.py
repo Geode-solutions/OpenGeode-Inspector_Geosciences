@@ -74,11 +74,13 @@ def test_line_in_horizon():
     builder.add_item_in_collection(well.line(lines[0]).component_id(), well.horizon(horizons[0]).component_id())
     inspector = inspection.WellInspector(well)
     result = inspector.inspect_well()
-    check(result.geology.invalid_horizons.nb_issues() == 1, "line in a Horizon")
+    issues = result.geology.invalid_horizons.issues()
+    check(len(issues) == 1 and issues[0] == horizons[0], "line in a Horizon")
     check(result.nb_issues() == 1, f"line in a Horizon: {result}")
     check(not inspector.horizons_are_valid(), "horizons_are_valid")
     check(inspector.stratigraphic_units_are_valid(), "stratigraphic_units_are_valid")
     check("which is not a Corner" in str(result), "message of the invalid Horizon")
+    check(horizons[0].string() in str(result), "id in the message")
 
 
 def test_corner_in_unit():
@@ -87,7 +89,9 @@ def test_corner_in_unit():
         well.corner(corners[0]).component_id(), well.stratigraphic_unit(units[0]).component_id()
     )
     result = inspection.inspect_well(well)
-    check(result.geology.invalid_stratigraphic_units.nb_issues() == 1, "corner in a unit")
+    issues = result.geology.invalid_stratigraphic_units.issues()
+    check(len(issues) == 1 and issues[0] == units[0], "corner in a unit")
+    check("which is not a Line" in str(result), "message of the invalid unit")
     check(result.nb_issues() == 1, f"corner in a unit: {result}")
 
 
@@ -97,7 +101,11 @@ def test_several_collections():
     builder.add_line_in_stratigraphic_unit(well.line(lines[0]), well.stratigraphic_unit(units[1]))
     inspector = inspection.WellInspector(well)
     result = inspector.inspect_well()
-    check(result.geology.components_in_several_collections.nb_issues() == 2, "several collections")
+    issues = result.geology.components_in_several_collections.issues()
+    check(len(issues) == 2, "several collections")
+    check(issues[0].id == corners[0] and issues[1].id == lines[0], "ids of several collections")
+    check("is in several Horizons" in str(result), "message of several Horizons")
+    check("is in several StratigraphicUnits" in str(result), "message of several units")
     check(not inspector.components_are_in_one_collection_at_most(), "components_are_in_one_collection_at_most")
     check(not inspector.well_geology_is_valid(), "geology is not valid")
 
@@ -109,7 +117,18 @@ def test_empty_and_unlinked():
     inspector = inspection.WellInspector(well)
     check(inspector.inspect_well().geology.empty_geological_components.nb_issues() == 2, "empty collections")
     check(not inspector.geological_components_are_linked_to_geometry(), "geological components not linked")
-    check(inspector.geometrical_components_are_linked_to_geology(), "geometrical components linked")
+
+
+def test_partial_geology():
+    well, builder, _, _, horizons, units = valid_well()
+    builder.remove_horizon(well.horizon(horizons[0]))
+    builder.remove_stratigraphic_unit(well.stratigraphic_unit(units[0]))
+    inspector = inspection.WellInspector(well)
+    check(inspector.inspect_well().nb_issues() == 0, "partial geology has no issue")
+    check(inspector.well_geology_is_valid(), "partial geology is valid")
+    builder.remove_horizon(well.horizon(horizons[1]))
+    builder.remove_stratigraphic_unit(well.stratigraphic_unit(units[1]))
+    check(inspector.well_geology_is_valid(), "a well without geology is valid")
 
 
 if __name__ == "__main__":
@@ -118,3 +137,4 @@ if __name__ == "__main__":
     test_corner_in_unit()
     test_several_collections()
     test_empty_and_unlinked()
+    test_partial_geology()

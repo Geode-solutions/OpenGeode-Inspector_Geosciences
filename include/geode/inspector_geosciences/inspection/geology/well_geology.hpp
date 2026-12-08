@@ -41,9 +41,6 @@ namespace geode
     struct
         opengeode_inspector_geosciences_inspection_api WellGeologyInspectionResult
     {
-        InspectionIssues< ComponentID > components_not_part_of_geology{
-            "Geometrical components not part of any geological components"
-        };
         InspectionIssues< ComponentID > empty_geological_components{
             "Geological components without any geometrical components"
         };
@@ -81,8 +78,6 @@ namespace geode
          * Checks if the well is geologically valid
          */
         [[nodiscard]] bool well_geology_is_valid() const;
-
-        [[nodiscard]] bool geometrical_components_are_linked_to_geology() const;
 
         [[nodiscard]] bool geological_components_are_linked_to_geometry() const;
 

@@ -170,36 +170,6 @@ namespace geode
                 model, issues, model.blocks() );
         }
 
-        template <>
-        bool opengeode_inspector_geosciences_inspection_api
-            is_geological_collection< 1 >( const ComponentType& component_type )
-        {
-            return component_type
-                       == StratigraphicUnit< 1 >::component_type_static()
-                   || component_type == Horizon< 1 >::component_type_static();
-        }
-
-        template <>
-        bool opengeode_inspector_geosciences_inspection_api
-            model_geometrical_components_are_linked_to_geology(
-                const Well& model )
-        {
-            return ::components_are_linked_to_geology( model, model.corners() )
-                   && ::components_are_linked_to_geology(
-                       model, model.lines() );
-        }
-
-        template <>
-        void opengeode_inspector_geosciences_inspection_api
-            add_model_geometrical_components_not_linked_to_geology(
-                const Well& model, InspectionIssues< ComponentID >& issues )
-        {
-            ::add_components_not_linked_to_geology(
-                model, issues, model.corners() );
-            ::add_components_not_linked_to_geology(
-                model, issues, model.lines() );
-        }
-
         template < typename Model >
         bool model_geological_components_are_linked_to_geometry(
             const Model& model )

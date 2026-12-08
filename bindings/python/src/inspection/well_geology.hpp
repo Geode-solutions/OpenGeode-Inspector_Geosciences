@@ -33,14 +33,9 @@ namespace geode
     {
         auto result = define_inspection_result< WellGeologyInspectionResult >(
             module, "WellGeologyInspectionResult",
-            "Result of the inspection of the geology of a Well: the "
-            "components not linked to the geology, the empty geological "
-            "components, the invalid horizons and stratigraphic units, and "
+            "Result of the inspection of the geology of a Well: the empty "
+            "geological components, the invalid horizons and stratigraphic units, and "
             "the components in several collections" );
-        INSPECTION_RESULT_MEMBER( result, WellGeologyInspectionResult,
-            components_not_part_of_geology,
-            "InspectionIssues of the ComponentID of the corners and lines "
-            "not linked to any geological collection" );
         INSPECTION_RESULT_MEMBER( result, WellGeologyInspectionResult,
             empty_geological_components,
             "InspectionIssues of the ComponentID of the horizons and "
@@ -70,16 +65,9 @@ namespace geode
                 "inspector keeps the Well alive" )
             .def( "well_geology_is_valid",
                 &WellGeologyInspector::well_geology_is_valid, ReleaseGil(),
-                "Return True if the geometrical components are linked to the "
-                "geology, the geological components are linked to the "
+                "Return True if the geological components are linked to the "
                 "geometry, the horizons and stratigraphic units are valid "
                 "and no component is in several collections" )
-            .def( "geometrical_components_are_linked_to_geology",
-                &WellGeologyInspector::
-                    geometrical_components_are_linked_to_geology,
-                ReleaseGil(),
-                "Return True if every corner and line is in a geological "
-                "collection or a ModelBoundary" )
             .def( "geological_components_are_linked_to_geometry",
                 &WellGeologyInspector::
                     geological_components_are_linked_to_geometry,

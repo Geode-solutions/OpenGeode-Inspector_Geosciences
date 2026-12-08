@@ -116,6 +116,15 @@ namespace
             " issues instead of ", expected, "." );
     }
 
+    void check_issue_id( std::string_view label,
+        const geode::uuid& issue,
+        const geode::uuid& expected )
+    {
+        geode::OpenGeodeInspectorGeosciencesInspectionException::test(
+            issue == expected, "[", label, "] Wrong component in issue: ",
+            issue.string(), " instead of ", expected.string(), "." );
+    }
+
     void check_only_issue( std::string_view label,
         const geode::WellInspector& inspector,
         geode::index_t nb_issues )
@@ -147,20 +156,40 @@ namespace
             "[valid well] Wrong inspection type." );
     }
 
-    void check_corner_not_in_geology()
+    void check_partial_geology()
     {
         WellIds ids;
         auto well = valid_well( ids );
         geode::WellBuilder builder{ well };
         builder.remove_horizon( well.horizon( ids.horizons[0] ) );
+        builder.remove_stratigraphic_unit(
+            well.stratigraphic_unit( ids.units[0] ) );
         const geode::WellInspector inspector{ well };
-        check_only_issue( "corner not in geology", inspector, 1 );
         const auto result = inspector.inspect_well();
-        check_nb_issues( "corner not in geology: components",
-            result.geology.components_not_part_of_geology.nb_issues(), 1 );
+        check_nb_issues( "partial geology", result.nb_issues(), 0 );
         geode::OpenGeodeInspectorGeosciencesInspectionException::test(
-            !inspector.geometrical_components_are_linked_to_geology(),
-            "[corner not in geology] Wrong geometrical validity." );
+            inspector.well_geology_is_valid(),
+            "[partial geology] An unmarked Corner and a Line outside any "
+            "StratigraphicUnit should be valid." );
+    }
+
+    void check_well_without_geology()
+    {
+        WellIds ids;
+        auto well = valid_well( ids );
+        geode::WellBuilder builder{ well };
+        builder.remove_horizon( well.horizon( ids.horizons[0] ) );
+        builder.remove_horizon( well.horizon( ids.horizons[1] ) );
+        builder.remove_stratigraphic_unit(
+            well.stratigraphic_unit( ids.units[0] ) );
+        builder.remove_stratigraphic_unit(
+            well.stratigraphic_unit( ids.units[1] ) );
+        const geode::WellInspector inspector{ well };
+        check_nb_issues(
+            "well without geology", inspector.inspect_well().nb_issues(), 0 );
+        geode::OpenGeodeInspectorGeosciencesInspectionException::test(
+            inspector.well_geology_is_valid(),
+            "[well without geology] The geology should be valid." );
     }
 
     void check_empty_geological_components()
@@ -168,14 +197,16 @@ namespace
         WellIds ids;
         auto well = valid_well( ids );
         geode::WellBuilder builder{ well };
-        std::ignore = builder.add_horizon();
-        std::ignore = builder.add_stratigraphic_unit();
+        const auto horizon = builder.add_horizon();
+        const auto unit = builder.add_stratigraphic_unit();
         const geode::WellInspector inspector{ well };
         check_only_issue( "empty geological components", inspector, 2 );
-        check_nb_issues( "empty geological components: components",
-            inspector.inspect_well()
-                .geology.empty_geological_components.nb_issues(),
-            2 );
+        const auto& issues =
+            inspector.inspect_well().geology.empty_geological_components;
+        check_nb_issues(
+            "empty geological components: components", issues.nb_issues(), 2 );
+        check_issue_id( "empty horizon", issues.issues()[0].id, horizon );
+        check_issue_id( "empty unit", issues.issues()[1].id, unit );
         geode::OpenGeodeInspectorGeosciencesInspectionException::test(
             !inspector.geological_components_are_linked_to_geometry(),
             "[empty geological components] Wrong geometrical link." );
@@ -192,8 +223,10 @@ namespace
         const geode::WellInspector inspector{ well };
         check_only_issue( "line in horizon", inspector, 1 );
         const auto result = inspector.inspect_well();
-        check_nb_issues( "line in horizon: horizons",
-            result.geology.invalid_horizons.nb_issues(), 1 );
+        const auto& issues = result.geology.invalid_horizons;
+        check_nb_issues( "line in horizon: horizons", issues.nb_issues(), 1 );
+        check_issue_id(
+            "line in horizon", issues.issues()[0], ids.horizons[0] );
         geode::OpenGeodeInspectorGeosciencesInspectionException::test(
             !inspector.horizons_are_valid()
                 && inspector.stratigraphic_units_are_valid(),
@@ -213,14 +246,17 @@ namespace
             well.stratigraphic_unit( ids.units[0] ).component_id() );
         const geode::WellInspector inspector{ well };
         check_only_issue( "corner in unit", inspector, 1 );
-        check_nb_issues( "corner in unit: units",
-            inspector.inspect_well()
-                .geology.invalid_stratigraphic_units.nb_issues(),
-            1 );
+        const auto result = inspector.inspect_well();
+        const auto& issues = result.geology.invalid_stratigraphic_units;
+        check_nb_issues( "corner in unit: units", issues.nb_issues(), 1 );
+        check_issue_id( "corner in unit", issues.issues()[0], ids.units[0] );
         geode::OpenGeodeInspectorGeosciencesInspectionException::test(
             inspector.horizons_are_valid()
                 && !inspector.stratigraphic_units_are_valid(),
             "[corner in unit] Wrong validity." );
+        geode::OpenGeodeInspectorGeosciencesInspectionException::test(
+            absl::StrContains( result.string(), "which is not a Line" ),
+            "[corner in unit] Wrong message: ", result.string() );
     }
 
     void check_component_in_several_collections()
@@ -235,13 +271,23 @@ namespace
         const geode::WellInspector inspector{ well };
         check_only_issue( "several collections", inspector, 2 );
         const auto result = inspector.inspect_well();
+        const auto& issues = result.geology.components_in_several_collections;
         check_nb_issues( "several collections: components",
-            result.geology.components_in_several_collections.nb_issues(), 2 );
+            issues.nb_issues(), 2 );
+        check_issue_id( "several horizons", issues.issues()[0].id,
+            ids.corners[0] );
+        check_issue_id(
+            "several units", issues.issues()[1].id, ids.lines[0] );
         geode::OpenGeodeInspectorGeosciencesInspectionException::test(
             !inspector.components_are_in_one_collection_at_most()
                 && inspector.horizons_are_valid()
                 && inspector.stratigraphic_units_are_valid(),
             "[several collections] Wrong validity." );
+        geode::OpenGeodeInspectorGeosciencesInspectionException::test(
+            absl::StrContains( result.string(), "is in several Horizons" )
+                && absl::StrContains(
+                    result.string(), "is in several StratigraphicUnits" ),
+            "[several collections] Wrong message: ", result.string() );
     }
 } // namespace
 
@@ -253,7 +299,8 @@ int main()
         geode::Logger::set_level( geode::Logger::LEVEL::debug );
 
         check_valid_well();
-        check_corner_not_in_geology();
+        check_partial_geology();
+        check_well_without_geology();
         check_empty_geological_components();
         check_line_in_horizon();
         check_corner_in_stratigraphic_unit();
