@@ -101,8 +101,8 @@ Wells
 WellInspector, WellGeologyInspector and inspect_well do the same for the Well,
 whose results are WellInspectionResult (wire, geology) and
 WellGeologyInspectionResult. A Horizon must hold only Corners, a
-StratigraphicUnit only Lines, and a Corner (or a Line) is in at most one
-Horizon (or StratigraphicUnit):
+StratigraphicUnit only Lines, and a Line is in at most one StratigraphicUnit
+(a Corner may be in several Horizons: coincident tops, pinch-out):
 
     >>> well = geosciences.Well()
     >>> inspector.inspect_well(well)

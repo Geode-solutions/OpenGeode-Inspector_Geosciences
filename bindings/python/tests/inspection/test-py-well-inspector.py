@@ -96,18 +96,24 @@ def test_corner_in_unit():
 
 
 def test_several_collections():
-    well, builder, corners, lines, horizons, units = valid_well()
-    builder.add_corner_in_horizon(well.corner(corners[0]), well.horizon(horizons[1]))
+    well, builder, _, lines, _, units = valid_well()
     builder.add_line_in_stratigraphic_unit(well.line(lines[0]), well.stratigraphic_unit(units[1]))
     inspector = inspection.WellInspector(well)
     result = inspector.inspect_well()
     issues = result.geology.components_in_several_collections.issues()
-    check(len(issues) == 2, "several collections")
-    check(issues[0].id == corners[0] and issues[1].id == lines[0], "ids of several collections")
-    check("is in several Horizons" in str(result), "message of several Horizons")
+    check(len(issues) == 1 and issues[0].id == lines[0], "line in several units")
     check("is in several StratigraphicUnits" in str(result), "message of several units")
     check(not inspector.components_are_in_one_collection_at_most(), "components_are_in_one_collection_at_most")
     check(not inspector.well_geology_is_valid(), "geology is not valid")
+
+
+def test_corner_in_several_horizons():
+    well, builder, corners, _, horizons, _ = valid_well()
+    builder.add_corner_in_horizon(well.corner(corners[0]), well.horizon(horizons[1]))
+    inspector = inspection.WellInspector(well)
+    check(inspector.inspect_well().nb_issues() == 0, "a Corner in several Horizons is valid")
+    check(inspector.components_are_in_one_collection_at_most(), "coincident tops are allowed")
+    check(inspector.well_geology_is_valid(), "geology with coincident tops is valid")
 
 
 def test_empty_and_unlinked():
@@ -136,5 +142,6 @@ if __name__ == "__main__":
     test_line_in_horizon()
     test_corner_in_unit()
     test_several_collections()
+    test_corner_in_several_horizons()
     test_empty_and_unlinked()
     test_partial_geology()

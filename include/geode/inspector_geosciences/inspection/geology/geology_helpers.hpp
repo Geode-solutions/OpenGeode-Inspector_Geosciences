@@ -37,6 +37,7 @@ namespace geode
 {
     class CrossSection;
     class StructuralModel;
+    class Well;
 } // namespace geode
 
 namespace geode
@@ -60,6 +61,16 @@ namespace geode
         [[nodiscard]] void
             add_model_geological_components_not_linked_to_geometry(
                 const Model& model, InspectionIssues< ComponentID >& issues );
+
+        template <>
+        [[nodiscard]] bool opengeode_inspector_geosciences_inspection_api
+            model_geological_components_are_linked_to_geometry(
+                const Well& model );
+
+        template <>
+        void opengeode_inspector_geosciences_inspection_api
+            add_model_geological_components_not_linked_to_geometry(
+                const Well& model, InspectionIssues< ComponentID >& issues );
 
         template < index_t dimension >
         bool is_geological_collection( const ComponentType& component_type );

@@ -51,8 +51,7 @@ namespace geode
             "StratigraphicUnits with components that are not Lines"
         };
         InspectionIssues< ComponentID > components_in_several_collections{
-            "Corners in several Horizons and Lines in several "
-            "StratigraphicUnits"
+            "Lines in several StratigraphicUnits"
         };
 
         [[nodiscard]] index_t nb_issues() const;
@@ -63,7 +62,12 @@ namespace geode
     };
 
     /*!
-     * Class for inspecting the geology of a Well
+     * Class for inspecting the geology of a Well: whether every horizon and
+     * stratigraphic unit holds geometrical components, and their consistency
+     * (a Horizon holds only Corners, a StratigraphicUnit only Lines, and a
+     * Line is in at most one StratigraphicUnit). The geology of a Well is
+     * partial: Corners and Lines outside the geology are valid, and so is a
+     * Corner in several Horizons (coincident tops, pinch-out).
      */
     class opengeode_inspector_geosciences_inspection_api WellGeologyInspector
     {
@@ -85,6 +89,10 @@ namespace geode
 
         [[nodiscard]] bool stratigraphic_units_are_valid() const;
 
+        /*!
+         * Checks that every Line is in at most one StratigraphicUnit (a Corner
+         * may be in several Horizons).
+         */
         [[nodiscard]] bool components_are_in_one_collection_at_most() const;
 
         [[nodiscard]] WellGeologyInspectionResult inspect_well_geology() const;

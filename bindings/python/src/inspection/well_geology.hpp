@@ -34,8 +34,8 @@ namespace geode
         auto result = define_inspection_result< WellGeologyInspectionResult >(
             module, "WellGeologyInspectionResult",
             "Result of the inspection of the geology of a Well: the empty "
-            "geological components, the invalid horizons and stratigraphic units, and "
-            "the components in several collections" );
+            "geological components, the invalid horizons and stratigraphic "
+            "units, and the lines in several stratigraphic units" );
         INSPECTION_RESULT_MEMBER( result, WellGeologyInspectionResult,
             empty_geological_components,
             "InspectionIssues of the ComponentID of the horizons and "
@@ -50,15 +50,17 @@ namespace geode
             "containing a component that is not a line" );
         INSPECTION_RESULT_MEMBER( result, WellGeologyInspectionResult,
             components_in_several_collections,
-            "InspectionIssues of the ComponentID of the corners in several "
-            "horizons and of the lines in several stratigraphic units" );
+            "InspectionIssues of the ComponentID of the lines in several "
+            "stratigraphic units (a corner may be in several horizons)" );
 
         pybind11::class_< WellGeologyInspector >( module,
             "WellGeologyInspector",
-            "Inspection of the geology of a Well: the links between its "
-            "geometrical components and its geological components "
-            "(horizons, stratigraphic units), and the validity of its "
-            "horizons and stratigraphic units" )
+            "Inspection of the geology of a Well: whether every horizon and "
+            "stratigraphic unit holds geometrical components, and their "
+            "consistency (a horizon holds only corners, a stratigraphic unit "
+            "only lines, and a line is in at most one stratigraphic unit). "
+            "The geology of a Well is partial: corners and lines outside the "
+            "geology are valid, and so is a corner in several horizons" )
             .def( pybind11::init< const Well& >(), pybind11::arg( "well" ),
                 pybind11::keep_alive< 1, 2 >(), ReleaseGil(),
                 "Create the inspector of the geology of this Well. The "
@@ -67,7 +69,7 @@ namespace geode
                 &WellGeologyInspector::well_geology_is_valid, ReleaseGil(),
                 "Return True if the geological components are linked to the "
                 "geometry, the horizons and stratigraphic units are valid "
-                "and no component is in several collections" )
+                "and no line is in several stratigraphic units" )
             .def( "geological_components_are_linked_to_geometry",
                 &WellGeologyInspector::
                     geological_components_are_linked_to_geometry,
@@ -85,8 +87,8 @@ namespace geode
             .def( "components_are_in_one_collection_at_most",
                 &WellGeologyInspector::components_are_in_one_collection_at_most,
                 ReleaseGil(),
-                "Return True if every corner is in at most one horizon and "
-                "every line in at most one stratigraphic unit" )
+                "Return True if every line is in at most one stratigraphic "
+                "unit (a corner may be in several horizons)" )
             .def( "inspect_well_geology",
                 &WellGeologyInspector::inspect_well_geology, ReleaseGil(),
                 "Return the WellGeologyInspectionResult: every issue of the "

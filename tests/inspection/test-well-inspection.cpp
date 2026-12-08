@@ -121,8 +121,9 @@ namespace
         const geode::uuid& expected )
     {
         geode::OpenGeodeInspectorGeosciencesInspectionException::test(
-            issue == expected, "[", label, "] Wrong component in issue: ",
-            issue.string(), " instead of ", expected.string(), "." );
+            issue == expected, "[", label,
+            "] Wrong component in issue: ", issue.string(), " instead of ",
+            expected.string(), "." );
     }
 
     void check_only_issue( std::string_view label,
@@ -259,35 +260,44 @@ namespace
             "[corner in unit] Wrong message: ", result.string() );
     }
 
-    void check_component_in_several_collections()
+    void check_line_in_several_stratigraphic_units()
+    {
+        WellIds ids;
+        auto well = valid_well( ids );
+        geode::WellBuilder builder{ well };
+        builder.add_line_in_stratigraphic_unit( well.line( ids.lines[0] ),
+            well.stratigraphic_unit( ids.units[1] ) );
+        const geode::WellInspector inspector{ well };
+        check_only_issue( "several units", inspector, 1 );
+        const auto result = inspector.inspect_well();
+        const auto& issues = result.geology.components_in_several_collections;
+        check_nb_issues( "several units: lines", issues.nb_issues(), 1 );
+        check_issue_id( "several units", issues.issues()[0].id, ids.lines[0] );
+        geode::OpenGeodeInspectorGeosciencesInspectionException::test(
+            !inspector.components_are_in_one_collection_at_most()
+                && inspector.horizons_are_valid()
+                && inspector.stratigraphic_units_are_valid(),
+            "[several units] Wrong validity." );
+        geode::OpenGeodeInspectorGeosciencesInspectionException::test(
+            absl::StrContains(
+                result.string(), "is in several StratigraphicUnits" ),
+            "[several units] Wrong message: ", result.string() );
+    }
+
+    void check_corner_in_several_horizons()
     {
         WellIds ids;
         auto well = valid_well( ids );
         geode::WellBuilder builder{ well };
         builder.add_corner_in_horizon(
             well.corner( ids.corners[0] ), well.horizon( ids.horizons[1] ) );
-        builder.add_line_in_stratigraphic_unit( well.line( ids.lines[0] ),
-            well.stratigraphic_unit( ids.units[1] ) );
         const geode::WellInspector inspector{ well };
-        check_only_issue( "several collections", inspector, 2 );
-        const auto result = inspector.inspect_well();
-        const auto& issues = result.geology.components_in_several_collections;
-        check_nb_issues( "several collections: components",
-            issues.nb_issues(), 2 );
-        check_issue_id( "several horizons", issues.issues()[0].id,
-            ids.corners[0] );
-        check_issue_id(
-            "several units", issues.issues()[1].id, ids.lines[0] );
+        check_nb_issues( "corner in several horizons",
+            inspector.inspect_well().nb_issues(), 0 );
         geode::OpenGeodeInspectorGeosciencesInspectionException::test(
-            !inspector.components_are_in_one_collection_at_most()
-                && inspector.horizons_are_valid()
-                && inspector.stratigraphic_units_are_valid(),
-            "[several collections] Wrong validity." );
-        geode::OpenGeodeInspectorGeosciencesInspectionException::test(
-            absl::StrContains( result.string(), "is in several Horizons" )
-                && absl::StrContains(
-                    result.string(), "is in several StratigraphicUnits" ),
-            "[several collections] Wrong message: ", result.string() );
+            inspector.well_geology_is_valid()
+                && inspector.components_are_in_one_collection_at_most(),
+            "[corner in several horizons] Coincident tops should be valid." );
     }
 } // namespace
 
@@ -304,7 +314,8 @@ int main()
         check_empty_geological_components();
         check_line_in_horizon();
         check_corner_in_stratigraphic_unit();
-        check_component_in_several_collections();
+        check_line_in_several_stratigraphic_units();
+        check_corner_in_several_horizons();
 
         geode::Logger::info( "TEST SUCCESS" );
         return 0;

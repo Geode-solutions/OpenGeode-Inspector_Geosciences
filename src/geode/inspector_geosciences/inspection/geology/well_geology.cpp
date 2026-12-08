@@ -25,7 +25,8 @@
 
 #include <optional>
 
-#include <geode/basic/logger.hpp>
+#include <absl/strings/str_cat.h>
+
 #include <geode/basic/pimpl_impl.hpp>
 
 #include <geode/model/mixin/core/corner.hpp>
@@ -87,8 +88,8 @@ namespace geode
 
     std::string WellGeologyInspectionResult::string() const
     {
-        return absl::StrCat( empty_geological_components.string(), invalid_horizons.string(),
-            invalid_stratigraphic_units.string(),
+        return absl::StrCat( empty_geological_components.string(),
+            invalid_horizons.string(), invalid_stratigraphic_units.string(),
             components_in_several_collections.string() );
     }
 
@@ -141,13 +142,6 @@ namespace geode
 
         [[nodiscard]] bool components_are_in_one_collection_at_most() const
         {
-            for( const auto& corner : model_.corners() )
-            {
-                if( corner_is_in_several_horizons( corner ) )
-                {
-                    return false;
-                }
-            }
             for( const auto& line : model_.lines() )
             {
                 if( line_is_in_several_stratigraphic_units( line ) )
@@ -179,18 +173,6 @@ namespace geode
                         unit.id(), invalidity.value() );
                 }
             }
-            for( const auto& corner : model_.corners() )
-            {
-                if( corner_is_in_several_horizons( corner ) )
-                {
-                    result.components_in_several_collections.add_issue(
-                        corner.component_id(),
-                        absl::StrCat( "Corner ",
-                            internal::component_identification_to_string(
-                                corner ),
-                            " is in several Horizons" ) );
-                }
-            }
             for( const auto& line : model_.lines() )
             {
                 if( line_is_in_several_stratigraphic_units( line ) )
@@ -219,12 +201,6 @@ namespace geode
         {
             return collection_invalidity(
                 model_, unit, Line1D::component_type_static() );
-        }
-
-        bool corner_is_in_several_horizons( const Corner1D& corner ) const
-        {
-            return is_in_several_collections(
-                model_, corner.id(), Horizon1D::component_type_static() );
         }
 
         bool line_is_in_several_stratigraphic_units( const Line1D& line ) const
