@@ -26,3 +26,11 @@ add_geode_test(
         OpenGeode-Geosciences::implicit
         ${PROJECT_NAME}::inspection
 )
+
+add_geode_test(
+    SOURCE "test-well-inspection.cpp"
+    DEPENDENCIES
+        OpenGeode::basic
+        OpenGeode-Geosciences::explicit
+        ${PROJECT_NAME}::inspection
+)

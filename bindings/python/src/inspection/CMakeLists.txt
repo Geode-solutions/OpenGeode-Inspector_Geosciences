@@ -26,6 +26,8 @@ add_geode_python_binding(
         "geology_inspection.cpp"
         "structural_model_geology.hpp"
         "structural_model_inspection.hpp"
+        "well_geology.hpp"
+        "well_inspection.hpp"
     DEPENDENCIES
         OpenGeode-Geosciences::explicit
         OpenGeode-Inspector::inspection

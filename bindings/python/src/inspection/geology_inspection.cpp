@@ -31,18 +31,22 @@
 #include "cross_section_inspection.hpp"
 #include "structural_model_geology.hpp"
 #include "structural_model_inspection.hpp"
+#include "well_geology.hpp"
+#include "well_inspection.hpp"
 
 PYBIND11_MODULE( opengeode_inspector_geosciences_py_inspection, module )
 {
     module.doc() =
-        "Inspection of the geology of the structural models and cross "
-        "sections of OpenGeode-Geosciences: the geology inspectors "
-        "(StructuralModelGeologyInspector, CrossSectionGeologyInspector) "
-        "check the links between the geometrical and the geological "
+        "Inspection of the geology of the structural models, cross "
+        "sections and wells of OpenGeode-Geosciences: the geology inspectors "
+        "(StructuralModelGeologyInspector, CrossSectionGeologyInspector, "
+        "WellGeologyInspector) check the links between the geometrical and the "
+        "geological "
         "components and the horizons, and the model inspectors "
-        "(StructuralModelInspector, CrossSectionInspector) add the "
-        "inspection of the BRep or of the Section; inspect_structural_model, "
-        "inspect_cross_section... do it in one call. Call "
+        "(StructuralModelInspector, CrossSectionInspector, WellInspector) add "
+        "the inspection of the BRep, of the Section or of the Wire; "
+        "inspect_structural_model, inspect_cross_section, inspect_well... do "
+        "it in one call. Call "
         "OpenGeodeInspectorGeosciencesInspectionLibrary.initialize() before "
         "using the module.";
     geode::import_binding_dependency( module, "opengeode" );
@@ -59,5 +63,7 @@ PYBIND11_MODULE( opengeode_inspector_geosciences_py_inspection, module )
     geode::define_structural_model_inspector( module );
     geode::define_cross_section_geology_inspector( module );
     geode::define_cross_section_inspector( module );
+    geode::define_well_geology_inspector( module );
+    geode::define_well_inspector( module );
     geode::document_missing_constructors( module );
 }

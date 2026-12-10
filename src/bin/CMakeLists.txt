@@ -65,3 +65,15 @@ add_geode_binary(
         OpenGeode-GeosciencesIO::model
         ${PROJECT_NAME}::inspection
 )
+
+add_geode_binary(
+    SOURCE "geode-inspector-well.cpp"
+    DEPENDENCIES
+        absl::flags
+        absl::flags_parse
+        absl::flags_usage
+        OpenGeode::basic
+        OpenGeode-Geosciences::explicit
+        OpenGeode-GeosciencesIO::model
+        ${PROJECT_NAME}::inspection
+)

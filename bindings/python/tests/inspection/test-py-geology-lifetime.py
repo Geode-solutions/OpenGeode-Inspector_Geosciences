@@ -36,6 +36,8 @@ MODEL_INSPECTORS = [
     ("StructuralModelInspector", ogg.StructuralModel),
     ("CrossSectionGeologyInspector", ogg.CrossSection),
     ("CrossSectionInspector", ogg.CrossSection),
+    ("WellGeologyInspector", ogg.Well),
+    ("WellInspector", ogg.Well),
 ]
 # Inherited methods taking only a unique vertex index
 UNIQUE_VERTEX_METHODS = [
@@ -59,6 +61,21 @@ UNIQUE_VERTEX_METHODS = [
             "corner_has_multiple_embeddings",
             "corner_is_not_internal_nor_boundary",
             "vertex_is_part_of_invalid_single_line",
+        ],
+    ),
+    (
+        "WellInspector",
+        ogg.Well,
+        [
+            "wire_corner_topology_is_valid",
+            "unique_vertex_has_multiple_corners",
+            "corner_has_multiple_embeddings",
+            "corner_is_not_internal_nor_boundary",
+            "corner_is_part_of_line_but_not_boundary",
+            "wire_lines_topology_is_valid",
+            "vertex_is_part_of_invalid_single_line",
+            "vertex_has_lines_but_is_not_a_corner",
+            "vertex_is_shared_by_more_than_two_line_edges",
         ],
     ),
 ]

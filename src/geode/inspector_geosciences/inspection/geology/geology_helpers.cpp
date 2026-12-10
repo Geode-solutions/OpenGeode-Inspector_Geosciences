@@ -35,6 +35,7 @@
 #include <geode/geosciences/explicit/mixin/core/stratigraphic_unit.hpp>
 #include <geode/geosciences/explicit/representation/core/cross_section.hpp>
 #include <geode/geosciences/explicit/representation/core/structural_model.hpp>
+#include <geode/geosciences/explicit/representation/core/well.hpp>
 
 namespace
 {
@@ -84,6 +85,38 @@ namespace
                         geode::internal::component_identification_to_string(
                             component ),
                         " is not linked to any geological collection" ) );
+            }
+        }
+    }
+
+    template < typename Model, typename CollectionRange >
+    [[nodiscard]] bool collections_have_items(
+        const Model& model, CollectionRange collection_range )
+    {
+        for( const auto& collection : collection_range )
+        {
+            if( model.nb_items( collection.id() ) == 0 )
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    template < typename Model, typename CollectionRange >
+    void add_collections_without_items( const Model& model,
+        geode::InspectionIssues< geode::ComponentID >& issues,
+        CollectionRange collection_range )
+    {
+        for( const auto& collection : collection_range )
+        {
+            if( model.nb_items( collection.id() ) == 0 )
+            {
+                issues.add_issue( collection.component_id(),
+                    absl::StrCat( collection.component_type().get(), " ",
+                        geode::internal::component_identification_to_string(
+                            collection ),
+                        " has no geometrical component" ) );
             }
         }
     }
@@ -141,82 +174,43 @@ namespace geode
         bool model_geological_components_are_linked_to_geometry(
             const Model& model )
         {
-            for( const auto& fault_block : model.fault_blocks() )
-            {
-                if( model.nb_items( fault_block.id() ) == 0 )
-                {
-                    return false;
-                }
-            }
-            for( const auto& fault : model.faults() )
-            {
-                if( model.nb_items( fault.id() ) == 0 )
-                {
-                    return false;
-                }
-            }
-            for( const auto& horizon : model.horizons() )
-            {
-                if( model.nb_items( horizon.id() ) == 0 )
-                {
-                    return false;
-                }
-            }
-            for( const auto& stratigraphic_unit : model.stratigraphic_units() )
-            {
-                if( model.nb_items( stratigraphic_unit.id() ) == 0 )
-                {
-                    return false;
-                }
-            }
-            return true;
+            return ::collections_have_items( model, model.fault_blocks() )
+                   && ::collections_have_items( model, model.faults() )
+                   && ::collections_have_items( model, model.horizons() )
+                   && ::collections_have_items(
+                       model, model.stratigraphic_units() );
         }
 
         template < typename Model >
         void add_model_geological_components_not_linked_to_geometry(
             const Model& model, InspectionIssues< ComponentID >& issues )
         {
-            for( const auto& fault_block : model.fault_blocks() )
-            {
-                if( model.nb_items( fault_block.id() ) == 0 )
-                {
-                    issues.add_issue( fault_block.component_id(),
-                        absl::StrCat( "FaultBlock ",
-                            component_identification_to_string( fault_block ),
-                            " has no geometrical component" ) );
-                }
-            }
-            for( const auto& fault : model.faults() )
-            {
-                if( model.nb_items( fault.id() ) == 0 )
-                {
-                    issues.add_issue( fault.component_id(),
-                        absl::StrCat( "Fault ",
-                            component_identification_to_string( fault ),
-                            " has no geometrical component" ) );
-                }
-            }
-            for( const auto& horizon : model.horizons() )
-            {
-                if( model.nb_items( horizon.id() ) == 0 )
-                {
-                    issues.add_issue( horizon.component_id(),
-                        absl::StrCat( "Horizon ",
-                            component_identification_to_string( horizon ),
-                            " has no geometrical component" ) );
-                }
-            }
-            for( const auto& stratigraphic_unit : model.stratigraphic_units() )
-            {
-                if( model.nb_items( stratigraphic_unit.id() ) == 0 )
-                {
-                    issues.add_issue( stratigraphic_unit.component_id(),
-                        absl::StrCat( "StratigraphicUnit ",
-                            component_identification_to_string(
-                                stratigraphic_unit ),
-                            " has no geometrical component" ) );
-                }
-            }
+            ::add_collections_without_items(
+                model, issues, model.fault_blocks() );
+            ::add_collections_without_items( model, issues, model.faults() );
+            ::add_collections_without_items( model, issues, model.horizons() );
+            ::add_collections_without_items(
+                model, issues, model.stratigraphic_units() );
+        }
+
+        template <>
+        bool opengeode_inspector_geosciences_inspection_api
+            model_geological_components_are_linked_to_geometry(
+                const Well& model )
+        {
+            return ::collections_have_items( model, model.horizons() )
+                   && ::collections_have_items(
+                       model, model.stratigraphic_units() );
+        }
+
+        template <>
+        void opengeode_inspector_geosciences_inspection_api
+            add_model_geological_components_not_linked_to_geometry(
+                const Well& model, InspectionIssues< ComponentID >& issues )
+        {
+            ::add_collections_without_items( model, issues, model.horizons() );
+            ::add_collections_without_items(
+                model, issues, model.stratigraphic_units() );
         }
 
         template < index_t dimension >
