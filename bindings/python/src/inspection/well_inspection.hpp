@@ -21,6 +21,9 @@
  *
  */
 
+#include "../docstrings.hpp"
+#include <geode/bindings/python/doc.hpp>
+
 #include <geode/geosciences/explicit/representation/core/well.hpp>
 
 #include <geode/inspector_geosciences/inspection/well_inspection.hpp>
@@ -31,29 +34,22 @@ namespace geode
 {
     void define_well_inspector( pybind11::module& module )
     {
-        auto result = define_inspection_result< WellInspectionResult >( module,
-            "WellInspectionResult",
-            "Result of the inspection of a Well: the inspection of its Wire "
-            "and of its geology" );
+        auto result = define_inspection_result< WellInspectionResult >(
+            module, "WellInspectionResult", DOC( WellInspectionResult ) );
         INSPECTION_RESULT_MEMBER( result, WellInspectionResult, wire,
-            "WireInspectionResult: the inspection of the meshes and of the "
-            "topology of the well" );
+            DOC( WellInspectionResult, wire ) );
         INSPECTION_RESULT_MEMBER( result, WellInspectionResult, geology,
-            "WellGeologyInspectionResult: the inspection of the geology of "
-            "the well" );
+            DOC( WellInspectionResult, geology ) );
 
         pybind11::class_< WellInspector, WireInspector, WellGeologyInspector >(
             module, "WellInspector", pybind11::dynamic_attr(),
-            "Complete inspection of a Well: the inspection of its Wire "
-            "(WireInspector) and of its geology (WellGeologyInspector), "
-            "whose methods it also has" )
+            DOC( WellInspector ) )
             .def( pybind11::init< const Well& >(), pybind11::arg( "well" ),
                 pybind11::keep_alive< 1, 2 >(), remember_model(), ReleaseGil(),
-                "Create the inspector of this Well. The inspector keeps the "
-                "Well alive" )
+                DOC( WellInspector,
+                    WellInspector ) ". The inspector keeps the Well alive" )
             .def( "inspect_well", &WellInspector::inspect_well, ReleaseGil(),
-                "Return the WellInspectionResult: the inspection of the Wire "
-                "and of the geology of the well" );
+                DOC( WellInspector, inspect_well ) );
 
         module.def(
             "inspect_well",

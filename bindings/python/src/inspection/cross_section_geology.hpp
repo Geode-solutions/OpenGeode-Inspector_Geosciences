@@ -21,6 +21,9 @@
  *
  */
 
+#include "../docstrings.hpp"
+#include <geode/bindings/python/doc.hpp>
+
 #include <geode/geosciences/explicit/representation/core/cross_section.hpp>
 
 #include <geode/inspector_geosciences/inspection/geology/cross_section_geology.hpp>
@@ -34,64 +37,53 @@ namespace geode
         auto result =
             define_inspection_result< CrossSectionGeologyInspectionResult >(
                 module, "CrossSectionGeologyInspectionResult",
-                "Result of the inspection of the geology of a CrossSection: "
-                "the components not linked to the geology, the empty "
-                "geological components and the invalid horizons" );
+                DOC( CrossSectionGeologyInspectionResult ) );
         INSPECTION_RESULT_MEMBER( result, CrossSectionGeologyInspectionResult,
             components_not_part_of_geology,
-            "InspectionIssues of the ComponentID of the lines and surfaces "
-            "not linked to any geological collection, and of the surfaces "
-            "not in any FaultBlock" );
+            DOC( CrossSectionGeologyInspectionResult,
+                components_not_part_of_geology ) );
         INSPECTION_RESULT_MEMBER( result, CrossSectionGeologyInspectionResult,
             empty_geological_components,
-            "InspectionIssues of the ComponentID of the geological "
-            "components (faults, horizons...) without any geometrical "
-            "component" );
+            DOC( CrossSectionGeologyInspectionResult,
+                empty_geological_components ) );
         INSPECTION_RESULT_MEMBER( result, CrossSectionGeologyInspectionResult,
             invalid_horizons,
-            "InspectionIssues of the uuid of the horizons containing a "
-            "closed line or a line with a free border" );
+            DOC( CrossSectionGeologyInspectionResult, invalid_horizons ) );
 
         pybind11::class_< CrossSectionGeologyInspector >( module,
             "CrossSectionGeologyInspector",
-            "Inspection of the geology of a CrossSection: the links between "
-            "its geometrical components and its geological components "
-            "(faults, horizons, fault blocks, stratigraphic units), and the "
-            "validity of its horizons" )
+            DOC( CrossSectionGeologyInspector ) )
             .def( pybind11::init< const CrossSection& >(),
                 pybind11::arg( "cross_section" ),
                 pybind11::keep_alive< 1, 2 >(), ReleaseGil(),
-                "Create the inspector of the geology of this CrossSection. "
-                "The inspector keeps the CrossSection alive" )
+                DOC( CrossSectionGeologyInspector,
+                    CrossSectionGeologyInspector ) ". The inspector keeps the "
+                                                   "CrossSection alive" )
             .def( "cross_section_geology_is_valid",
                 &CrossSectionGeologyInspector::cross_section_geology_is_valid,
                 ReleaseGil(),
-                "Return True if the geometrical components are linked to the "
-                "geology, the geological components are linked to the "
-                "geometry and the horizons are valid" )
+                DOC( CrossSectionGeologyInspector,
+                    cross_section_geology_is_valid ) )
             .def( "geometrical_components_are_linked_to_geology",
                 &CrossSectionGeologyInspector::
                     geometrical_components_are_linked_to_geology,
                 ReleaseGil(),
-                "Return True if every surface is in a FaultBlock and every "
-                "line and surface is in a geological collection or a "
-                "ModelBoundary" )
+                DOC( CrossSectionGeologyInspector,
+                    geometrical_components_are_linked_to_geology ) )
             .def( "geological_components_are_linked_to_geometry",
                 &CrossSectionGeologyInspector::
                     geological_components_are_linked_to_geometry,
                 ReleaseGil(),
-                "Return True if every geological component (fault, horizon, "
-                "fault block...) contains at least one geometrical "
-                "component" )
+                DOC( CrossSectionGeologyInspector,
+                    geological_components_are_linked_to_geometry ) )
             .def( "horizons_are_valid",
                 &CrossSectionGeologyInspector::horizons_are_valid, ReleaseGil(),
-                "Return True if no horizon contains a closed line or a line "
-                "with a free border" )
+                DOC( CrossSectionGeologyInspector, horizons_are_valid ) )
             .def( "inspect_cross_section_geology",
                 &CrossSectionGeologyInspector::inspect_cross_section_geology,
                 ReleaseGil(),
-                "Return the CrossSectionGeologyInspectionResult: every issue "
-                "of the geology of the cross section" );
+                DOC( CrossSectionGeologyInspector,
+                    inspect_cross_section_geology ) );
 
         module.def(
             "inspect_cross_section_geology",

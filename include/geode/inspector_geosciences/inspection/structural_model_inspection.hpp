@@ -35,10 +35,22 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Result of the inspection of a StructuralModel: the inspection of its BRep
+     * and of its geology
+     */
     struct
         opengeode_inspector_geosciences_inspection_api StructuralModelInspectionResult
     {
+        /*!
+         * BRepInspectionResult: the inspection of the meshes and of the
+         * topology of the model
+         */
         BRepInspectionResult brep;
+        /*!
+         * StructuralModelGeologyInspectionResult: the inspection of the geology
+         * of the model
+         */
         StructuralModelGeologyInspectionResult geology;
 
         [[nodiscard]] index_t nb_issues() const;
@@ -48,8 +60,9 @@ namespace geode
         [[nodiscard]] std::string inspection_type() const;
     };
     /*!
-     * Class for inspecting a StructuralModel
-     * @extends BRepInspector, StructuralModelGeologyInspector
+     * Complete inspection of a StructuralModel: the inspection of its BRep
+     * (BRepInspector) and of its geology (StructuralModelGeologyInspector),
+     * whose methods it also has
      */
     class opengeode_inspector_geosciences_inspection_api
         StructuralModelInspector : public AddInspectors< StructuralModel,
@@ -59,8 +72,16 @@ namespace geode
         OPENGEODE_DISABLE_COPY( StructuralModelInspector );
 
     public:
+        /*!
+         * Create the inspector of this StructuralModel, which must outlive the
+         * inspector
+         */
         explicit StructuralModelInspector( const StructuralModel& model );
 
+        /*!
+         * Return the StructuralModelInspectionResult: the inspection of the
+         * BRep and of the geology of the model
+         */
         [[nodiscard]] StructuralModelInspectionResult
             inspect_structural_model() const;
     };

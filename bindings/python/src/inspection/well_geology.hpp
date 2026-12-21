@@ -21,6 +21,9 @@
  *
  */
 
+#include "../docstrings.hpp"
+#include <geode/bindings/python/doc.hpp>
+
 #include <geode/geosciences/explicit/representation/core/well.hpp>
 
 #include <geode/inspector_geosciences/inspection/geology/well_geology.hpp>
@@ -33,66 +36,52 @@ namespace geode
     {
         auto result = define_inspection_result< WellGeologyInspectionResult >(
             module, "WellGeologyInspectionResult",
-            "Result of the inspection of the geology of a Well: the empty "
-            "geological components, the invalid horizons and stratigraphic "
-            "units, and the lines in several stratigraphic units" );
+            DOC( WellGeologyInspectionResult ) );
         INSPECTION_RESULT_MEMBER( result, WellGeologyInspectionResult,
             empty_geological_components,
-            "InspectionIssues of the ComponentID of the horizons and "
-            "stratigraphic units without any geometrical component" );
+            DOC( WellGeologyInspectionResult, empty_geological_components ) );
         INSPECTION_RESULT_MEMBER( result, WellGeologyInspectionResult,
             invalid_horizons,
-            "InspectionIssues of the uuid of the horizons containing a "
-            "component that is not a corner" );
+            DOC( WellGeologyInspectionResult, invalid_horizons ) );
         INSPECTION_RESULT_MEMBER( result, WellGeologyInspectionResult,
             invalid_stratigraphic_units,
-            "InspectionIssues of the uuid of the stratigraphic units "
-            "containing a component that is not a line" );
+            DOC( WellGeologyInspectionResult, invalid_stratigraphic_units ) );
         INSPECTION_RESULT_MEMBER( result, WellGeologyInspectionResult,
             components_in_several_collections,
-            "InspectionIssues of the ComponentID of the lines in several "
-            "stratigraphic units (a corner may be in several horizons)" );
+            DOC( WellGeologyInspectionResult,
+                components_in_several_collections ) );
 
-        pybind11::class_< WellGeologyInspector >( module,
-            "WellGeologyInspector",
-            "Inspection of the geology of a Well: whether every horizon and "
-            "stratigraphic unit holds geometrical components, and their "
-            "consistency (a horizon holds only corners, a stratigraphic unit "
-            "only lines, and a line is in at most one stratigraphic unit). "
-            "The geology of a Well is partial: corners and lines outside the "
-            "geology are valid, and so is a corner in several horizons" )
+        pybind11::class_< WellGeologyInspector >(
+            module, "WellGeologyInspector", DOC( WellGeologyInspector ) )
             .def( pybind11::init< const Well& >(), pybind11::arg( "well" ),
                 pybind11::keep_alive< 1, 2 >(), ReleaseGil(),
-                "Create the inspector of the geology of this Well. The "
-                "inspector keeps the Well alive" )
+                DOC( WellGeologyInspector,
+                    WellGeologyInspector ) ". The inspector keeps the Well "
+                                           "alive" )
             .def( "well_geology_is_valid",
                 &WellGeologyInspector::well_geology_is_valid, ReleaseGil(),
-                "Return True if the geological components are linked to the "
-                "geometry, the horizons and stratigraphic units are valid "
-                "and no line is in several stratigraphic units" )
+                DOC( WellGeologyInspector, well_geology_is_valid ) )
             .def( "geological_components_are_linked_to_geometry",
                 &WellGeologyInspector::
                     geological_components_are_linked_to_geometry,
                 ReleaseGil(),
-                "Return True if every horizon and stratigraphic unit "
-                "contains at least one geometrical component" )
+                DOC( WellGeologyInspector,
+                    geological_components_are_linked_to_geometry ) )
             .def( "horizons_are_valid",
                 &WellGeologyInspector::horizons_are_valid, ReleaseGil(),
-                "Return True if every horizon contains only corners" )
+                DOC( WellGeologyInspector, horizons_are_valid ) )
             .def( "stratigraphic_units_are_valid",
                 &WellGeologyInspector::stratigraphic_units_are_valid,
                 ReleaseGil(),
-                "Return True if every stratigraphic unit contains only "
-                "lines" )
+                DOC( WellGeologyInspector, stratigraphic_units_are_valid ) )
             .def( "components_are_in_one_collection_at_most",
                 &WellGeologyInspector::components_are_in_one_collection_at_most,
                 ReleaseGil(),
-                "Return True if every line is in at most one stratigraphic "
-                "unit (a corner may be in several horizons)" )
+                DOC( WellGeologyInspector,
+                    components_are_in_one_collection_at_most ) )
             .def( "inspect_well_geology",
                 &WellGeologyInspector::inspect_well_geology, ReleaseGil(),
-                "Return the WellGeologyInspectionResult: every issue of the "
-                "geology of the well" );
+                DOC( WellGeologyInspector, inspect_well_geology ) );
 
         module.def(
             "inspect_well_geology",

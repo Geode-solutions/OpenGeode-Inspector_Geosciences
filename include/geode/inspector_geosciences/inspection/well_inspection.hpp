@@ -35,9 +35,21 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Result of the inspection of a Well: the inspection of its Wire and of its
+     * geology
+     */
     struct opengeode_inspector_geosciences_inspection_api WellInspectionResult
     {
+        /*!
+         * WireInspectionResult: the inspection of the meshes and of the
+         * topology of the well
+         */
         WireInspectionResult wire;
+        /*!
+         * WellGeologyInspectionResult: the inspection of the geology of the
+         * well
+         */
         WellGeologyInspectionResult geology;
 
         [[nodiscard]] index_t nb_issues() const;
@@ -47,8 +59,8 @@ namespace geode
         [[nodiscard]] std::string inspection_type() const;
     };
     /*!
-     * Class for inspecting a Well
-     * @extends WireInspector, WellGeologyInspector
+     * Complete inspection of a Well: the inspection of its Wire (WireInspector)
+     * and of its geology (WellGeologyInspector), whose methods it also has
      */
     class opengeode_inspector_geosciences_inspection_api WellInspector
         : public AddInspectors< Well, WireInspector, WellGeologyInspector >
@@ -56,8 +68,15 @@ namespace geode
         OPENGEODE_DISABLE_COPY( WellInspector );
 
     public:
+        /*!
+         * Create the inspector of this Well, which must outlive the inspector
+         */
         explicit WellInspector( const Well& model );
 
+        /*!
+         * Return the WellInspectionResult: the inspection of the Wire and of
+         * the geology of the well
+         */
         [[nodiscard]] WellInspectionResult inspect_well() const;
     };
 } // namespace geode

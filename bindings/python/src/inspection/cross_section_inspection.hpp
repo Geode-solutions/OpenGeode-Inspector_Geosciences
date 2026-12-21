@@ -21,6 +21,9 @@
  *
  */
 
+#include "../docstrings.hpp"
+#include <geode/bindings/python/doc.hpp>
+
 #include <geode/geosciences/explicit/representation/core/cross_section.hpp>
 
 #include <geode/inspector_geosciences/inspection/cross_section_inspection.hpp>
@@ -33,30 +36,24 @@ namespace geode
     {
         auto result = define_inspection_result< CrossSectionInspectionResult >(
             module, "CrossSectionInspectionResult",
-            "Result of the inspection of a CrossSection: the inspection "
-            "of its Section and of its geology" );
+            DOC( CrossSectionInspectionResult ) );
         INSPECTION_RESULT_MEMBER( result, CrossSectionInspectionResult, section,
-            "SectionInspectionResult: the inspection of the meshes and of "
-            "the topology of the model" );
+            DOC( CrossSectionInspectionResult, section ) );
         INSPECTION_RESULT_MEMBER( result, CrossSectionInspectionResult, geology,
-            "CrossSectionGeologyInspectionResult: the inspection of the "
-            "geology of the model" );
+            DOC( CrossSectionInspectionResult, geology ) );
 
         pybind11::class_< CrossSectionInspector, SectionInspector,
             CrossSectionGeologyInspector >( module, "CrossSectionInspector",
-            pybind11::dynamic_attr(),
-            "Complete inspection of a CrossSection: the inspection of its "
-            "Section (SectionInspector) and of its geology "
-            "(CrossSectionGeologyInspector), whose methods it also has" )
+            pybind11::dynamic_attr(), DOC( CrossSectionInspector ) )
             .def( pybind11::init< const CrossSection& >(),
                 pybind11::arg( "cross_section" ),
                 pybind11::keep_alive< 1, 2 >(), remember_model(), ReleaseGil(),
-                "Create the inspector of this CrossSection. The inspector "
-                "keeps the CrossSection alive" )
+                DOC( CrossSectionInspector,
+                    CrossSectionInspector ) ". The inspector keeps the "
+                                            "CrossSection alive" )
             .def( "inspect_cross_section",
                 &CrossSectionInspector::inspect_cross_section, ReleaseGil(),
-                "Return the CrossSectionInspectionResult: the inspection of "
-                "the Section and of the geology of the model" );
+                DOC( CrossSectionInspector, inspect_cross_section ) );
 
         module.def(
             "inspect_cross_section",

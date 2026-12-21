@@ -21,6 +21,9 @@
  *
  */
 
+#include "../docstrings.hpp"
+#include <geode/bindings/python/doc.hpp>
+
 #include <geode/geosciences/explicit/representation/core/structural_model.hpp>
 
 #include <geode/inspector_geosciences/inspection/geology/structural_model_geology.hpp>
@@ -34,68 +37,57 @@ namespace geode
         auto result =
             define_inspection_result< StructuralModelGeologyInspectionResult >(
                 module, "StructuralModelGeologyInspectionResult",
-                "Result of the inspection of the geology of a StructuralModel: "
-                "the components not linked to the geology, the empty "
-                "geological components and the invalid horizons" );
+                DOC( StructuralModelGeologyInspectionResult ) );
         INSPECTION_RESULT_MEMBER( result,
             StructuralModelGeologyInspectionResult,
             components_not_part_of_geology,
-            "InspectionIssues of the ComponentID of the surfaces and blocks "
-            "not linked to any geological collection, and of the blocks not "
-            "in any FaultBlock" );
+            DOC( StructuralModelGeologyInspectionResult,
+                components_not_part_of_geology ) );
         INSPECTION_RESULT_MEMBER( result,
             StructuralModelGeologyInspectionResult, empty_geological_components,
-            "InspectionIssues of the ComponentID of the geological "
-            "components (faults, horizons...) without any geometrical "
-            "component" );
+            DOC( StructuralModelGeologyInspectionResult,
+                empty_geological_components ) );
         INSPECTION_RESULT_MEMBER( result,
             StructuralModelGeologyInspectionResult, invalid_horizons,
-            "InspectionIssues of the uuid of the horizons containing a "
-            "closed surface or a surface with a free border" );
+            DOC( StructuralModelGeologyInspectionResult, invalid_horizons ) );
 
         pybind11::class_< StructuralModelGeologyInspector >( module,
             "StructuralModelGeologyInspector",
-            "Inspection of the geology of a StructuralModel: the links "
-            "between its geometrical components and its geological "
-            "components (faults, horizons, fault blocks, stratigraphic "
-            "units), and the validity of its horizons" )
+            DOC( StructuralModelGeologyInspector ) )
             .def( pybind11::init< const StructuralModel& >(),
                 pybind11::arg( "model" ), pybind11::keep_alive< 1, 2 >(),
                 ReleaseGil(),
-                "Create the inspector of the geology of this StructuralModel. "
-                "The inspector keeps the model alive" )
+                DOC( StructuralModelGeologyInspector,
+                    StructuralModelGeologyInspector ) ". The inspector keeps "
+                                                      "the model alive" )
             .def( "structural_model_geology_is_valid",
                 &StructuralModelGeologyInspector::
                     structural_model_geology_is_valid,
                 ReleaseGil(),
-                "Return True if the geometrical components are linked to the "
-                "geology, the geological components are linked to the "
-                "geometry and the horizons are valid" )
+                DOC( StructuralModelGeologyInspector,
+                    structural_model_geology_is_valid ) )
             .def( "geometrical_components_are_linked_to_geology",
                 &StructuralModelGeologyInspector::
                     geometrical_components_are_linked_to_geology,
                 ReleaseGil(),
-                "Return True if every block is in a FaultBlock and every "
-                "surface and block is in a geological collection or a "
-                "ModelBoundary" )
+                DOC( StructuralModelGeologyInspector,
+                    geometrical_components_are_linked_to_geology ) )
             .def( "geological_components_are_linked_to_geometry",
                 &StructuralModelGeologyInspector::
                     geological_components_are_linked_to_geometry,
                 ReleaseGil(),
-                "Return True if every geological component (fault, horizon, "
-                "fault block...) contains at least one geometrical "
-                "component" )
+                DOC( StructuralModelGeologyInspector,
+                    geological_components_are_linked_to_geometry ) )
             .def( "horizons_are_valid",
                 &StructuralModelGeologyInspector::horizons_are_valid,
                 ReleaseGil(),
-                "Return True if no horizon contains a closed surface or a "
-                "surface with a free border" )
+                DOC( StructuralModelGeologyInspector, horizons_are_valid ) )
             .def( "inspect_structural_model_geology",
                 &StructuralModelGeologyInspector::
                     inspect_structural_model_geology,
                 ReleaseGil(),
-                "Return the StructuralModelGeologyInspectionResult: every "
-                "issue of the geology of the model" );
+                DOC( StructuralModelGeologyInspector,
+                    inspect_structural_model_geology ) );
 
         module.def(
             "inspect_structural_model_geology",

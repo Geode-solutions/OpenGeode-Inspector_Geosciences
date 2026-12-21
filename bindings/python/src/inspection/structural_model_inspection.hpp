@@ -21,6 +21,9 @@
  *
  */
 
+#include "../docstrings.hpp"
+#include <geode/bindings/python/doc.hpp>
+
 #include <geode/geosciences/explicit/representation/core/structural_model.hpp>
 
 #include <geode/inspector_geosciences/inspection/structural_model_inspection.hpp>
@@ -34,32 +37,26 @@ namespace geode
         auto result =
             define_inspection_result< StructuralModelInspectionResult >( module,
                 "StructuralModelInspectionResult",
-                "Result of the inspection of a StructuralModel: the "
-                "inspection of its BRep and of its geology" );
+                DOC( StructuralModelInspectionResult ) );
         INSPECTION_RESULT_MEMBER( result, StructuralModelInspectionResult, brep,
-            "BRepInspectionResult: the inspection of the meshes and of the "
-            "topology of the model" );
+            DOC( StructuralModelInspectionResult, brep ) );
         INSPECTION_RESULT_MEMBER( result, StructuralModelInspectionResult,
-            geology,
-            "StructuralModelGeologyInspectionResult: the inspection of the "
-            "geology of the model" );
+            geology, DOC( StructuralModelInspectionResult, geology ) );
 
         pybind11::class_< StructuralModelInspector, BRepInspector,
             StructuralModelGeologyInspector >( module,
             "StructuralModelInspector", pybind11::dynamic_attr(),
-            "Complete inspection of a StructuralModel: the inspection of its "
-            "BRep (BRepInspector) and of its geology "
-            "(StructuralModelGeologyInspector), whose methods it also has" )
+            DOC( StructuralModelInspector ) )
             .def( pybind11::init< const StructuralModel& >(),
                 pybind11::arg( "model" ), pybind11::keep_alive< 1, 2 >(),
                 remember_model(), ReleaseGil(),
-                "Create the inspector of this StructuralModel. The inspector "
-                "keeps the model alive" )
+                DOC( StructuralModelInspector,
+                    StructuralModelInspector ) ". The inspector keeps the "
+                                               "model alive" )
             .def( "inspect_structural_model",
                 &StructuralModelInspector::inspect_structural_model,
                 ReleaseGil(),
-                "Return the StructuralModelInspectionResult: the inspection "
-                "of the BRep and of the geology of the model" );
+                DOC( StructuralModelInspector, inspect_structural_model ) );
 
         module.def(
             "inspect_structural_model",
