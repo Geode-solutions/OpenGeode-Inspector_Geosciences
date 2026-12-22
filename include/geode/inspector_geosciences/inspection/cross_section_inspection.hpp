@@ -35,10 +35,22 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Result of the inspection of a CrossSection: the inspection of its Section
+     * and of its geology
+     */
     struct
         opengeode_inspector_geosciences_inspection_api CrossSectionInspectionResult
     {
+        /*!
+         * SectionInspectionResult: the inspection of the meshes and of the
+         * topology of the model
+         */
         SectionInspectionResult section;
+        /*!
+         * CrossSectionGeologyInspectionResult: the inspection of the geology of
+         * the model
+         */
         CrossSectionGeologyInspectionResult geology;
 
         [[nodiscard]] index_t nb_issues() const;
@@ -48,8 +60,9 @@ namespace geode
         [[nodiscard]] std::string inspection_type() const;
     };
     /*!
-     * Class for inspecting a CrossSection
-     * @extends SectionInspector, CrossSectionGeologyInspector
+     * Complete inspection of a CrossSection: the inspection of its Section
+     * (SectionInspector) and of its geology (CrossSectionGeologyInspector),
+     * whose methods it also has
      */
     class opengeode_inspector_geosciences_inspection_api CrossSectionInspector
         : public AddInspectors< CrossSection,
@@ -59,8 +72,16 @@ namespace geode
         OPENGEODE_DISABLE_COPY( CrossSectionInspector );
 
     public:
+        /*!
+         * Create the inspector of this CrossSection, which must outlive the
+         * inspector
+         */
         explicit CrossSectionInspector( const CrossSection& model );
 
+        /*!
+         * Return the CrossSectionInspectionResult: the inspection of the
+         * Section and of the geology of the model
+         */
         [[nodiscard]] CrossSectionInspectionResult
             inspect_cross_section() const;
     };

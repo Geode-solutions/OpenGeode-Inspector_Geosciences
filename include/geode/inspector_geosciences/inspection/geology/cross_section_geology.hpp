@@ -38,15 +38,33 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Result of the inspection of the geology of a CrossSection: the components
+     * not linked to the geology, the empty geological components and the
+     * invalid horizons
+     */
     struct
         opengeode_inspector_geosciences_inspection_api CrossSectionGeologyInspectionResult
     {
+        /*!
+         * InspectionIssues of the ComponentID of the lines and surfaces linked
+         * to neither a geological collection nor a ModelBoundary, and of the
+         * surfaces not in any FaultBlock
+         */
         InspectionIssues< ComponentID > components_not_part_of_geology{
             "Geometrical components not part of any geological components"
         };
+        /*!
+         * InspectionIssues of the ComponentID of the geological components
+         * (faults, horizons...) without any geometrical component
+         */
         InspectionIssues< ComponentID > empty_geological_components{
             "Geological components without any geometrical components"
         };
+        /*!
+         * InspectionIssues of the uuid of the horizons containing a closed line
+         * or a line with a free border
+         */
         InspectionIssues< uuid > invalid_horizons{
             "Horizons with invalid lines"
         };
@@ -59,7 +77,9 @@ namespace geode
     };
 
     /*!
-     * Class for inspecting the geology of a CrossSection
+     * Inspection of the geology of a CrossSection: the links between its
+     * geometrical components and its geological components (faults, horizons,
+     * fault blocks, stratigraphic units), and the validity of its horizons
      */
     class
         opengeode_inspector_geosciences_inspection_api CrossSectionGeologyInspector
@@ -67,21 +87,44 @@ namespace geode
         OPENGEODE_DISABLE_COPY( CrossSectionGeologyInspector );
 
     public:
+        /*!
+         * Create the inspector of the geology of this CrossSection, which must
+         * outlive the inspector
+         */
         explicit CrossSectionGeologyInspector( const CrossSection& model );
 
         ~CrossSectionGeologyInspector();
 
         /*!
-         * Checks if the model is geologically valid
+         * Return true if the geometrical components are linked to the geology,
+         * the geological components are linked to the geometry and the horizons
+         * are valid
          */
         [[nodiscard]] bool cross_section_geology_is_valid() const;
 
+        /*!
+         * Return true if every surface is in a FaultBlock and every line and
+         * surface is in a geological collection or a ModelBoundary
+         */
         [[nodiscard]] bool geometrical_components_are_linked_to_geology() const;
 
+        /*!
+         * Return true if every geological component (fault, horizon, fault
+         * block, stratigraphic unit) contains at least one geometrical
+         * component
+         */
         [[nodiscard]] bool geological_components_are_linked_to_geometry() const;
 
+        /*!
+         * Return true if no horizon contains a closed line or a line with a
+         * free border
+         */
         [[nodiscard]] bool horizons_are_valid() const;
 
+        /*!
+         * Return the CrossSectionGeologyInspectionResult: every issue of the
+         * geology of the cross section
+         */
         [[nodiscard]] CrossSectionGeologyInspectionResult
             inspect_cross_section_geology() const;
 

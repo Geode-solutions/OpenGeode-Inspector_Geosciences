@@ -38,18 +38,39 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Result of the inspection of the geology of a Well: the empty geological
+     * components, the invalid horizons and stratigraphic units, and the lines
+     * in several stratigraphic units
+     */
     struct
         opengeode_inspector_geosciences_inspection_api WellGeologyInspectionResult
     {
+        /*!
+         * InspectionIssues of the ComponentID of the horizons and stratigraphic
+         * units without any geometrical component
+         */
         InspectionIssues< ComponentID > empty_geological_components{
             "Geological components without any geometrical components"
         };
+        /*!
+         * InspectionIssues of the uuid of the horizons containing a component
+         * that is not a corner
+         */
         InspectionIssues< uuid > invalid_horizons{
             "Horizons with components that are not Corners"
         };
+        /*!
+         * InspectionIssues of the uuid of the stratigraphic units containing a
+         * component that is not a line
+         */
         InspectionIssues< uuid > invalid_stratigraphic_units{
             "StratigraphicUnits with components that are not Lines"
         };
+        /*!
+         * InspectionIssues of the ComponentID of the lines in several
+         * stratigraphic units (a corner may be in several horizons)
+         */
         InspectionIssues< ComponentID > components_in_several_collections{
             "Lines in several StratigraphicUnits"
         };
@@ -62,39 +83,59 @@ namespace geode
     };
 
     /*!
-     * Class for inspecting the geology of a Well: whether every horizon and
-     * stratigraphic unit holds geometrical components, and their consistency
-     * (a Horizon holds only Corners, a StratigraphicUnit only Lines, and a
-     * Line is in at most one StratigraphicUnit). The geology of a Well is
-     * partial: Corners and Lines outside the geology are valid, and so is a
-     * Corner in several Horizons (coincident tops, pinch-out).
+     * Inspection of the geology of a Well: whether every horizon and
+     * stratigraphic unit holds geometrical components, and their consistency (a
+     * horizon holds only corners, a stratigraphic unit only lines, and a line
+     * is in at most one stratigraphic unit). The geology of a Well is partial:
+     * corners and lines outside the geology are valid, and so is a corner in
+     * several horizons (coincident tops, pinch-out)
      */
     class opengeode_inspector_geosciences_inspection_api WellGeologyInspector
     {
         OPENGEODE_DISABLE_COPY( WellGeologyInspector );
 
     public:
+        /*!
+         * Create the inspector of the geology of this Well, which must outlive
+         * the inspector
+         */
         explicit WellGeologyInspector( const Well& model );
 
         ~WellGeologyInspector();
 
         /*!
-         * Checks if the well is geologically valid
+         * Return true if the geological components are linked to the geometry,
+         * the horizons and stratigraphic units are valid and no line is in
+         * several stratigraphic units
          */
         [[nodiscard]] bool well_geology_is_valid() const;
 
+        /*!
+         * Return true if every horizon and stratigraphic unit contains at least
+         * one geometrical component
+         */
         [[nodiscard]] bool geological_components_are_linked_to_geometry() const;
 
+        /*!
+         * Return true if every horizon contains only corners
+         */
         [[nodiscard]] bool horizons_are_valid() const;
 
+        /*!
+         * Return true if every stratigraphic unit contains only lines
+         */
         [[nodiscard]] bool stratigraphic_units_are_valid() const;
 
         /*!
-         * Checks that every Line is in at most one StratigraphicUnit (a Corner
-         * may be in several Horizons).
+         * Return true if every line is in at most one stratigraphic unit (a
+         * corner may be in several horizons)
          */
         [[nodiscard]] bool components_are_in_one_collection_at_most() const;
 
+        /*!
+         * Return the WellGeologyInspectionResult: every issue of the geology of
+         * the well
+         */
         [[nodiscard]] WellGeologyInspectionResult inspect_well_geology() const;
 
     private:
