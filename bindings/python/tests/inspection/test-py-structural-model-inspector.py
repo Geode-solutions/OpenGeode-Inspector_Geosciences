@@ -204,6 +204,45 @@ def check_cross_section():
         raise ValueError(f"[Test] No component should be reported as not part of geology, not:\n{linked_result}")
 
 
+def check_embedded_well(model, builder, inspector, inspect_geology):
+    well = builder.add_embedded_well()
+    if inspector.geological_components_are_linked_to_geometry():
+        raise ValueError("[Test] Empty well should not be linked to geometry")
+    empty_result = inspect_geology(model)
+    issues = empty_result.empty_geological_components.issues()
+    if len(issues) != 1 or issues[0].id.string() != well.string():
+        raise ValueError(
+            f"[Test] Empty well should be the only empty geological component, not:\n{empty_result}"
+        )
+
+    line = builder.add_line()
+    builder.add_line_in_embedded_well(model.line(line), model.embedded_well(well))
+    if not inspector.geological_components_are_linked_to_geometry():
+        raise ValueError("[Test] Well with a Line should be linked to geometry")
+    if not inspector.geometrical_components_are_linked_to_geology():
+        raise ValueError("[Test] Line of a well should be linked to geology")
+    result = inspect_geology(model)
+    if result.nb_issues() != 0:
+        raise ValueError(f"[Test] Well with a Line should have no issues, not:\n{result}")
+
+
+def check_embedded_wells():
+    model = ogg.StructuralModel()
+    check_embedded_well(
+        model,
+        ogg.StructuralModelBuilder(model),
+        inspection.StructuralModelGeologyInspector(model),
+        inspection.inspect_structural_model_geology,
+    )
+    cross_section = ogg.CrossSection()
+    check_embedded_well(
+        cross_section,
+        ogg.CrossSectionBuilder(cross_section),
+        inspection.CrossSectionGeologyInspector(cross_section),
+        inspection.inspect_cross_section_geology,
+    )
+
+
 if __name__ == "__main__":
     modelA2 = og.load_one(
         ogg.load_structural_model(data_dir() + "/modelA2.og_strm"),
@@ -221,3 +260,4 @@ if __name__ == "__main__":
     )
     check_implicit_model_v1(model_v1)
     check_cross_section()
+    check_embedded_wells()

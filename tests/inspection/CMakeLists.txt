@@ -19,6 +19,15 @@
 # SOFTWARE.
 
 add_geode_test(
+    SOURCE "test-embedded-well-inspection.cpp"
+    DEPENDENCIES
+        OpenGeode::basic
+        OpenGeode::model
+        OpenGeode-Geosciences::explicit
+        ${PROJECT_NAME}::inspection
+)
+
+add_geode_test(
     SOURCE "test-structural-model-inspection.cpp"
     DEPENDENCIES
         OpenGeode::basic

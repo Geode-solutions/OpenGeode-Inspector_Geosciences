@@ -29,6 +29,7 @@
 #include <geode/model/mixin/core/model_boundary.hpp>
 #include <geode/model/mixin/core/surface.hpp>
 
+#include <geode/geosciences/explicit/mixin/core/embedded_well.hpp>
 #include <geode/geosciences/explicit/mixin/core/fault.hpp>
 #include <geode/geosciences/explicit/mixin/core/fault_block.hpp>
 #include <geode/geosciences/explicit/mixin/core/horizon.hpp>
@@ -174,7 +175,8 @@ namespace geode
         bool model_geological_components_are_linked_to_geometry(
             const Model& model )
         {
-            return ::collections_have_items( model, model.fault_blocks() )
+            return ::collections_have_items( model, model.embedded_wells() )
+                   && ::collections_have_items( model, model.fault_blocks() )
                    && ::collections_have_items( model, model.faults() )
                    && ::collections_have_items( model, model.horizons() )
                    && ::collections_have_items(
@@ -185,6 +187,8 @@ namespace geode
         void add_model_geological_components_not_linked_to_geometry(
             const Model& model, InspectionIssues< ComponentID >& issues )
         {
+            ::add_collections_without_items(
+                model, issues, model.embedded_wells() );
             ::add_collections_without_items(
                 model, issues, model.fault_blocks() );
             ::add_collections_without_items( model, issues, model.faults() );
@@ -216,7 +220,10 @@ namespace geode
         template < index_t dimension >
         bool is_geological_collection( const ComponentType& component_type )
         {
-            return component_type == Fault< dimension >::component_type_static()
+            return component_type
+                       == EmbeddedWell< dimension >::component_type_static()
+                   || component_type
+                          == Fault< dimension >::component_type_static()
                    || component_type
                           == FaultBlock< dimension >::component_type_static()
                    || component_type
