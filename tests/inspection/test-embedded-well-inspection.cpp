@@ -21,6 +21,9 @@
  *
  */
 
+#include <string_view>
+
+#include <absl/algorithm/container.h>
 #include <absl/types/span.h>
 
 #include <geode/basic/assert.hpp>
@@ -144,8 +147,15 @@ namespace
         geode::StructuralModelBuilder builder{ model };
         builder.add_line_in_embedded_well( model.line( builder.add_line() ),
             model.embedded_well( builder.add_embedded_well() ) );
-        [[maybe_unused]] const auto& other_line = builder.add_line();
+        const auto& other_line = model.line( builder.add_line() );
         const geode::StructuralModelGeologyInspector inspector{ model };
+        const auto result = inspect_geology( inspector );
+        geode::OpenGeodeInspectorGeosciencesInspectionException::test(
+            !absl::c_linear_search(
+                result.components_not_part_of_geology.issues(),
+                other_line.component_id() ),
+            "[other line in structural model] The Line outside the well "
+            "should not be reported as not part of the geology." );
         geode::OpenGeodeInspectorGeosciencesInspectionException::test(
             inspector.structural_model_geology_is_valid(),
             "[other line in structural model] Lines should not be required to "
