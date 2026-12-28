@@ -79,7 +79,8 @@ namespace geode
     /*!
      * Inspection of the geology of a StructuralModel: the links between its
      * geometrical components and its geological components (faults, horizons,
-     * fault blocks, stratigraphic units), and the validity of its horizons
+     * fault blocks, stratigraphic units, embedded wells), and the validity of
+     * its horizons
      */
     class
         opengeode_inspector_geosciences_inspection_api StructuralModelGeologyInspector
@@ -111,8 +112,8 @@ namespace geode
 
         /*!
          * Return true if every geological component (fault, horizon, fault
-         * block, stratigraphic unit) contains at least one geometrical
-         * component
+         * block, stratigraphic unit, embedded well) contains at least one
+         * geometrical component
          */
         [[nodiscard]] bool geological_components_are_linked_to_geometry() const;
 
